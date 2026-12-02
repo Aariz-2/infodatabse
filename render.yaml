@@ -2,6 +2,7 @@ services:
   - type: web
     name: petalpaw-django
     runtime: python
+    plan: free
     buildCommand: "bash build.sh"
     startCommand: "gunicorn petalpaw.wsgi:application"
     envVars:
