@@ -1,0 +1,310 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}Instagram{% endblock %}
+{% block corner %}{% endblock %}
+
+{% block content %}
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  .instagram-screen {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: #000000;;
+    color: #fff;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  /* Back arrow */
+  .ig-back {
+    position: absolute;
+    top: 17px;
+    left: 16px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+  }
+
+  .ig-back svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Language */
+  .language {
+    margin-top: 57px;
+    text-align: center;
+    color: #b4b4b4;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .language-arrow {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid #aaa;
+    border-bottom: 1.5px solid #aaa;
+    transform: rotate(45deg) translateY(-2px);
+  }
+
+  /* Main content */
+  .ig-content {
+    width: 100%;
+    max-width: 360px;
+    padding: 0 16px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Instagram Logo */
+  .ig-logo {
+    width: 56px;
+    height: 56px;
+    margin-top: 76px;
+    flex-shrink: 0;
+  }
+
+  /* Form */
+  .ig-form {
+    width: 100%;
+    margin-top: 88px;
+  }
+
+  .ig-input {
+    display: block;
+    width: 100%;
+    height: 55px;
+    background: #000000;
+    border: 1px solid #484848;
+    border-radius: 16px;
+    padding: 0 14px;
+    color: #fff;
+    font-size: 13px;
+    margin-bottom: 11px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .ig-input::placeholder {
+    color: #a3a3a3;
+    opacity: 1;
+  }
+
+  .ig-input:focus {
+    border-color: #696969;
+  }
+
+  /* Login button */
+  .ig-login {
+    width: 100%;
+    height: 42px;
+    border: none;
+    border-radius: 30px;
+    background: #0866e9;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 0;
+    transition: background 0.2s;
+  }
+
+  .ig-login:hover {
+    background: #1877f2;
+  }
+
+  /* Forgot password */
+  .forgot-password {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 21px;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  /* Bottom section */
+  .ig-bottom {
+    width: 100%;
+    max-width: 360px;
+    padding: 0 16px;
+    margin: auto auto 16px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* Create account */
+  .create-account {
+    display: block;
+    width: 100%;
+    height: 42px;
+    border: 1px solid #4289e6;
+    border-radius: 30px;
+    background: transparent;
+    color: #6aabff;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .create-account:hover {
+    background: rgba(0, 110, 255, 0.08);
+  }
+
+  /* Meta branding */
+  .meta-logo {
+    margin-top: 20px;
+    font-size: 15px;
+    color: #e6e6e6;
+    letter-spacing: -0.4px;
+  }
+
+  /* Short screen adjustments */
+  @media (max-height: 650px) {
+    .language {
+      margin-top: 42px;
+    }
+
+    .ig-logo {
+      margin-top: 45px;
+    }
+
+    .ig-form {
+      margin-top: 55px;
+    }
+
+    .ig-bottom {
+      margin-bottom: 10px;
+    }
+
+    .meta-logo {
+      margin-top: 8px;
+    }
+  }
+</style>
+
+<div class="instagram-screen">
+
+  <!-- Back Arrow -->
+  <button class="ig-back" type="button" onclick="history.back()" aria-label="Go back">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M19 12H5M5 12L11 18M5 12L11 6"
+            stroke="white"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <!-- Language -->
+  <div class="language">
+    English (India)
+    <span class="language-arrow"></span>
+  </div>
+
+  <div class="ig-content">
+
+    <!-- Instagram Logo -->
+    <svg class="ig-logo"
+         viewBox="0 0 48 48"
+         fill="none"
+         xmlns="http://www.w3.org/2000/svg">
+
+      <defs>
+        <linearGradient id="igGradient"
+          x1="5" y1="43" x2="43" y2="5"
+          gradientUnits="userSpaceOnUse">
+          <stop stop-color="#FFD600"/>
+          <stop offset="0.35" stop-color="#FF7A00"/>
+          <stop offset="0.7" stop-color="#FF0069"/>
+          <stop offset="1" stop-color="#7638FA"/>
+        </linearGradient>
+      </defs>
+
+      <rect x="5" y="5" width="38" height="38"
+        rx="11" stroke="url(#igGradient)"
+        stroke-width="3.5"/>
+
+      <circle cx="24" cy="24" r="9"
+        stroke="url(#igGradient)" stroke-width="3.5"/>
+
+      <circle cx="35" cy="13" r="2.3"
+        fill="#D62976"/>
+
+    </svg>
+
+    <!-- Login Form -->
+    <form class="ig-form"
+          method="POST"
+          action="{% url 'user_login' %}">
+
+      {% csrf_token %}
+
+      <input
+        class="ig-input"
+        type="text"
+        name="email"
+        placeholder="username"
+        required
+      >
+
+      <input
+        class="ig-input"
+        type="password"
+        name="password"
+        placeholder="Password"
+        required
+      >
+
+      <button class="ig-login" type="submit">
+        Log in
+      </button>
+
+      <div class="forgot-password">
+        Forgotten password?
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- Bottom Section -->
+  <div class="ig-bottom">
+
+    <a href="{% url 'create_account' %}"
+       style="text-decoration: none;">
+
+      <button class="create-account" type="button">
+        Create new account
+      </button>
+
+    </a>
+
+    <div class="meta-logo">
+     ∞ Meta
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

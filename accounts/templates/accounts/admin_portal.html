@@ -1,0 +1,90 @@
+{% extends "accounts/base.html" %}
+{% block corner %}{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Instagram database information</h2>
+
+  <form method="post" action="{% url 'toggle_hash' %}">
+    {% csrf_token %}
+    <div class="switchrow">
+      <button type="submit" class="btn" style="flex:none;padding:6px 10px;font-size:12px">
+        {% if hash_mode %}Hash mode: ON{% else %}Hash mode: OFF{% endif %} (click to toggle)
+      </button>
+      <span>{% if hash_mode %}New signups will be hashed{% else %}New signups are stored as plain text{% endif %}</span>
+    </div>
+  </form>
+
+  <div class="gamebox">
+    <div class="gamehead"><span>🎯 Whack the Mole</span><span class="pill" id="score">Score: 0</span></div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <h3>Profile change requests</h3>
+  {% for r in profile_requests %}
+    <div style="display:flex; gap:10px; align-items:center; margin:8px 0;">
+      <span>{{ r.user.name }} ({{ r.user.email }}) - {{ r.created_at }}</span>
+      <form method="post" action="{% url 'approve_profile_request' r.id %}">
+        {% csrf_token %}
+        <button type="submit">Approve</button>
+      </form>
+      <form method="post" action="{% url 'reject_profile_request' r.id %}">
+        {% csrf_token %}
+        <button type="submit">Reject</button>
+      </form>
+    </div>
+  {% empty %}
+    <p>Koi pending request nahi hai.</p>
+  {% endfor %}
+
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Password (as stored)</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td class="code">{{ u.password }}</td></tr>
+        {% empty %}
+        <tr><td colspan="3">No accounts yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Login History</h3>
+  <table>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Password</th>
+      <th>Logged in at</th>
+    </tr>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.name }}</td>
+      <td>{{ log.email }}</td>
+      <td>{{ log.password }}</td>
+      <td>{{ log.logged_in_at }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <div class="note">Toggle hash mode, then create a new account to see the difference. Existing rows keep whatever form they were saved in.</div>
+  <a class="backlink" href="{% url 'logout' %}">&larr; Logout</a>
+</div>
+
+<script>
+var gameTimer=null, score=0;
+var board=document.getElementById('board'), scoreEl=document.getElementById('score');
+gameTimer = setInterval(function(){
+  board.innerHTML='';
+  var mole=document.createElement('button');
+  mole.className='mole'; mole.textContent='🐹'; mole.type='button';
+  var maxX = board.clientWidth - 44, maxY = board.clientHeight - 44;
+  mole.style.left = Math.max(0,Math.floor(Math.random()*maxX)) + 'px';
+  mole.style.top = Math.max(0,Math.floor(Math.random()*maxY)) + 'px';
+  mole.addEventListener('click', function(){
+    score++; scoreEl.textContent='Score: '+score; mole.remove();
+  });
+  board.appendChild(mole);
+}, 850);
+</script>
+{% endblock %}

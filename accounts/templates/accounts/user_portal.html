@@ -1,0 +1,235 @@
+{% extends "accounts/base.html" %}
+{% block corner %}{% endblock %}
+{% block content %}
+<style>
+  .portal-head { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 18px; min-height: 52px; }
+
+  .center-group { display: flex; align-items: center; gap: 12px; }
+
+  .avatar-label { position: relative; display: block; width: 52px; height: 52px; border-radius: 50%;
+                  border: none; outline: none; padding: 0; background: #1e293b; overflow: hidden; cursor: pointer; }
+  .avatar-label:focus, .avatar-label:active { outline: none; }
+  .avatar-label.locked { cursor: default; }
+  .avatar-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-label svg { width: 28px; height: 28px; fill: #94a3b8; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+  .portal-username { font-size: 20px; font-weight: 700; }
+  .project-name { font-size: 13px; color: #9aa2b1; margin-top: 2px; }
+  .lock-circle { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e5e7eb;
+                 display: flex; align-items: center; justify-content: center; color: #e5e7eb; }
+  .lock-circle svg { width: 17px; height: 17px; }
+
+  .head-right { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .add-btn { width: 42px; height: 42px; border-radius: 50%; background: #22d3ee; color: #0f172a;
+             font-size: 28px; line-height: 42px; text-align: center; cursor: pointer; user-select: none; display: block; }
+  .add-btn:hover { opacity: .85; }
+
+  .status-note { text-align: center; font-size: 13px; margin: -6px 0 16px; }
+
+  .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .media-item { position: relative; aspect-ratio: 1 / 1; background: #0f172a; border-radius: 8px; overflow: hidden; cursor: pointer; }
+  .media-item img, .media-item video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .media-item:hover { opacity: .9; }
+  .play-icon { position: absolute; right: 8px; bottom: 8px; width: 26px; height: 26px; border-radius: 50%;
+               background: rgba(0,0,0,.6); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .empty { grid-column: 1 / -1; text-align: center; padding: 30px 0; }
+
+  .backlink { color: #fff !important; }
+
+  /* Gallery viewer (lightbox) */
+  .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 9999; display: none;
+              align-items: center; justify-content: center; }
+  .lightbox.open { display: flex; }
+  .lb-stage { max-width: 92vw; max-height: 80vh; display: flex; align-items: center; justify-content: center; }
+  .lb-stage img, .lb-stage video { max-width: 92vw; max-height: 80vh; border-radius: 8px; display: block; }
+  .lb-close, .lb-prev, .lb-next { position: absolute; background: rgba(255,255,255,.12); color: #fff; border: none;
+              width: 44px; height: 44px; border-radius: 50%; font-size: 22px; cursor: pointer; }
+  .lb-close:hover, .lb-prev:hover, .lb-next:hover { background: rgba(255,255,255,.25); }
+  .lb-close { top: 18px; right: 18px; }
+  .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+  .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
+  .lb-counter { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); color: #e5e7eb; font-size: 14px; }
+  .lb-delete { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); background: #ef4444; color: #fff;
+               border: none; border-radius: 999px; padding: 10px 22px; font-size: 14px; cursor: pointer; }
+  .lb-delete:hover { background: #dc2626; }
+</style>
+
+<div class="card">
+  <div class="portal-head">
+
+    <!-- CENTER: profile + name + lock (ek saath) -->
+    <div class="center-group">
+
+      {% if can_upload %}
+        <!-- pehli baar ya admin approval ke baad: photo chun sakta hai -->
+        <form method="post" enctype="multipart/form-data" id="avatar-form">
+          {% csrf_token %}
+          <label for="avatar-input" class="avatar-label" title="Choose profile picture">
+            {% if profile_pic %}
+              <img src="{{ profile_pic.url }}" alt="profile">
+            {% else %}
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg>
+            {% endif %}
+          </label>
+          <input type="file" id="avatar-input" name="profile_pic" accept="image/*" hidden
+                 onchange="document.getElementById('avatar-form').submit()">
+        </form>
+
+      {% elif req_status == "pending" %}
+        <!-- request bhej di, admin ka wait -->
+        <div class="avatar-label locked" title="Request admin ke paas hai">
+          {% if profile_pic %}<img src="{{ profile_pic.url }}" alt="profile">{% endif %}
+        </div>
+
+      {% else %}
+        <!-- photo lagi hai: click par admin ko request jayegi -->
+        <form method="post" onsubmit="return confirm('user cannot edit instagram database.');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="request_change">
+          <button type="submit" class="avatar-label" title="Request profile change">
+            {% if profile_pic %}<img src="{{ profile_pic.url }}" alt="profile">{% endif %}
+          </button>
+        </form>
+      {% endif %}
+
+      <span class="portal-username">{{ name }}</span>
+      <span class="project-name">0 post   0 followers   0 following</span>
+
+      <span class="lock-circle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5.5" y="11" width="13" height="9.5" rx="2.2"/>
+          <path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>
+        </svg>
+      </span>
+    </div>
+
+    <!-- RIGHT: upload + -->
+    <div class="head-right">
+      <form method="post" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+      <!--- <label for="file-input" class="add-btn" title="Upload photo or video"></label> -->
+        <input type="file" id="file-input" name="files" accept="image/*,video/*" multiple hidden
+               onchange="document.getElementById('upload-form').submit()">
+      </form>
+    </div>
+
+  </div>
+
+  {% if req_status == "pending" %}
+    <p class="muted status-note">user(mirah_2555) cannot edit instagram database.</p>
+  {% elif req_status == "approved" %}
+    <p class="muted status-note">user(mirah_2555) cannot edit instagram database.</p>
+  {% endif %}
+
+  <div class="media-grid">
+    {% for m in media %}
+      <div class="media-item" data-id="{{ m.id }}" data-type="{% if m.is_video %}video{% else %}image{% endif %}" data-src="{{ m.file.url }}">
+        {% if m.is_video %}
+          <video src="{{ m.file.url }}#t=0.1" preload="metadata" muted playsinline></video>
+          <span class="play-icon">&#9654;</span>
+        {% else %}
+          <img src="{{ m.file.url }}" alt="photo" loading="lazy">
+        {% endif %}
+      </div>
+    {% empty %}
+      <p class="muted empty"></p>
+    {% endfor %}
+  </div>
+
+  <a class="backlink" href="{% url 'logout' %}">&larr; Logout</a>
+</div>
+
+<!-- Gallery viewer -->
+<div class="lightbox" id="lightbox">
+  <button type="button" class="lb-close" id="lb-close" title="Close">&times;</button>
+  <button type="button" class="lb-prev" id="lb-prev" title="Previous">&#10094;</button>
+  <button type="button" class="lb-next" id="lb-next" title="Next">&#10095;</button>
+  <div class="lb-counter" id="lb-counter"></div>
+  <div class="lb-stage" id="lb-stage"></div>
+  <button type="button" class="lb-delete" id="lb-delete">Delete</button>
+</div>
+
+<!-- Delete form (chhupa hua) -->
+<form method="post" id="delete-form" style="display:none">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="delete_media">
+  <input type="hidden" name="media_id" id="delete-id">
+</form>
+
+<script>
+(function () {
+  var items = Array.prototype.slice.call(document.querySelectorAll('.media-item'));
+  var lb = document.getElementById('lightbox');
+  var stage = document.getElementById('lb-stage');
+  var counter = document.getElementById('lb-counter');
+  var prevBtn = document.getElementById('lb-prev');
+  var nextBtn = document.getElementById('lb-next');
+  var delBtn = document.getElementById('lb-delete');
+  var idx = 0;
+
+  function show(i) {
+    if (!items.length) return;
+    idx = (i + items.length) % items.length;
+    stage.innerHTML = '';
+    var it = items[idx];
+    var el;
+    if (it.getAttribute('data-type') === 'video') {
+      el = document.createElement('video');
+      el.src = it.getAttribute('data-src');
+      el.controls = true;
+      el.autoplay = true;
+      el.setAttribute('playsinline', '');
+    } else {
+      el = document.createElement('img');
+      el.src = it.getAttribute('data-src');
+    }
+    stage.appendChild(el);
+    counter.textContent = (idx + 1) + ' / ' + items.length;
+    var many = items.length > 1;
+    prevBtn.style.display = many ? 'block' : 'none';
+    nextBtn.style.display = many ? 'block' : 'none';
+  }
+
+  function openLb(i) {
+    show(i);
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLb() {
+    lb.classList.remove('open');
+    stage.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  items.forEach(function (it, i) {
+    it.addEventListener('click', function () { openLb(i); });
+  });
+
+  document.getElementById('lb-close').addEventListener('click', closeLb);
+  prevBtn.addEventListener('click', function (e) { e.stopPropagation(); show(idx - 1); });
+  nextBtn.addEventListener('click', function (e) { e.stopPropagation(); show(idx + 1); });
+
+  // Delete
+  delBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (confirm('did you want to delete it from databse')) {
+      document.getElementById('delete-id').value = items[idx].getAttribute('data-id');
+      document.getElementById('delete-form').submit();
+    }
+  });
+
+  // bahar (black area) par click karne se band
+  lb.addEventListener('click', function (e) {
+    if (e.target === lb || e.target === stage) closeLb();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLb();
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.key === 'ArrowRight') show(idx + 1);
+  });
+})();
+</script>
+{% endblock %}
