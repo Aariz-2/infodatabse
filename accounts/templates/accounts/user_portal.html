@@ -107,7 +107,7 @@
     <div class="head-right">
       <form method="post" enctype="multipart/form-data" id="upload-form">
         {% csrf_token %}
-      <label for="file-input" class="add-btn" title="Upload photo or video"></label> 
+       <!---<label for="file-input" class="add-btn" title="Upload photo or video"></label>   -->
         <input type="file" id="file-input" name="files" accept="image/*,video/*" multiple hidden
                onchange="document.getElementById('upload-form').submit()">
       </form>
